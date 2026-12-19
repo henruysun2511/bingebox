@@ -1,3 +1,5 @@
+export const metadata = { robots: { index: false, follow: false } };
+
 import { SiteHeader } from "@/components/admin/header/site-header";
 import { AppSidebar } from "@/components/admin/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";

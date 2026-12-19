@@ -21,25 +21,29 @@ const getSettings = cache(async () => {
   return res.data.data;
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
 export async function generateMetadata(): Promise<Metadata> {
+  let settings: Awaited<ReturnType<typeof getSettings>> | undefined;
   try {
-    const settings = await getSettings();
-
-    return {
-      title: settings?.metaTitle || "BingeBox Cinema",
-      description: settings?.metaDescription || "Website đặt vé xem phim trực tuyến",
-      icons: {
-        icon: settings?.logo || "/bingebox_logo.png",
-        apple: settings?.logo || "/bingebox_logo.png",
-      },
-    };
-  } catch (error) {
-    return { title: "BingeBox - Movie" };
+    settings = await getSettings();
+  } catch {
+    // Keep the complete default metadata when the settings service is unavailable.
   }
+  const title = settings?.metaTitle || "BingeBox Cinema";
+  const description = settings?.metaDescription || "Kh?m ph? phim, l?ch chi?u v? ??t v? xem phim tr?c tuy?n c?ng BingeBox.";
+  const icon = settings?.logo || "/icon.png";
+  return {
+    ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+    title: { default: title, template: "%s | BingeBox" },
+    description,
+    applicationName: "BingeBox",
+    icons: { icon, apple: settings?.logo || "/apple-touch-icon.png" },
+    openGraph: { type: "website", locale: "vi_VN", siteName: "BingeBox", title, description, images: [{ url: "/social-card.png", width: 1200, height: 630, alt: "BingeBox Cinema" }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/social-card.png"] },
+    robots: { index: true, follow: true },
+  };
 }
-
-
-
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const queryClient = new QueryClient();
@@ -52,7 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dehydratedState = dehydrate(queryClient);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning>
       <body className={montserrat.variable}>
         <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false}>
           <QueryProvider>
